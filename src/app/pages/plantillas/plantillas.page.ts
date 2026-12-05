@@ -1,4 +1,6 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { afterNextRender, Component, computed, DestroyRef, ElementRef, inject, Injector, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router } from '@angular/router';
 import { DecimalPipe } from '@angular/common';
 import { firstValueFrom } from 'rxjs';
 import { IonContent } from '@ionic/angular/ion-content';
@@ -60,6 +62,14 @@ const normalizar = (texto: string) =>
 export class PlantillasPage implements OnInit {
   private _equiposService = inject(EquiposService);
   private _modalCtrl = inject(ModalController);
+  private _route = inject(ActivatedRoute);
+  private _router = inject(Router);
+  private _destroyRef = inject(DestroyRef);
+  private _host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private _injector = inject(Injector);
+
+  /** Equipo pedido por la URL (?equipo=ID, p. ej. desde "Ver plantilla" del detalle del equipo) */
+  private equipoPedido: number | null = null;
 
   readonly ordenes = ORDENES;
   readonly esqueletos = Array.from({ length: 6 });
@@ -122,6 +132,14 @@ export class PlantillasPage implements OnInit {
   }
 
   ngOnInit() {
+    // La pestaña se queda viva: llegar otra vez con ?equipo= (desde otro detalle de equipo) también cambia de equipo
+    this._route.queryParamMap.pipe(takeUntilDestroyed(this._destroyRef)).subscribe((params) => {
+      const id = Number(params.get('equipo'));
+      if (!Number.isInteger(id) || id <= 0 || id === this.equipoId()) return;
+      this.equipoPedido = id;
+      // Con los equipos ya cargados se cambia aquí; si no, lo aplica cargarEquipos()
+      if (this.equipos().some((e) => e.id === id)) this.seleccionarEquipo(id);
+    });
     this.cargarEquipos();
   }
 
@@ -133,20 +151,65 @@ export class PlantillasPage implements OnInit {
       this.equipos.set(equipos);
       this.estadoEquipos.set('listo');
       if (this.equipoId() === null && equipos.length > 0) {
+        // Prioridad: el de la URL, luego el último consultado en este dispositivo, luego el primero
+        const existe = (id: number | null) => id !== null && equipos.some((e) => e.id === id);
         const guardado = this.leerEquipoGuardado();
-        this.seleccionarEquipo(equipos.some((e) => e.id === guardado) ? guardado! : equipos[0].id);
+        this.seleccionarEquipo(
+          existe(this.equipoPedido) ? this.equipoPedido! : existe(guardado) ? guardado! : equipos[0].id,
+        );
       }
     } catch {
       this.estadoEquipos.set('error');
     }
   }
 
-  seleccionarEquipo(id: number) {
+  /** `suave`: animar el desplazamiento de la barra (solo cuando se pulsa un escudo en ella) */
+  seleccionarEquipo(id: number, suave = false) {
     if (this.equipoId() === id && this.estadoJugadores() === 'listo') return;
     this.equipoId.set(id);
     this.busqueda.set('');
     this.guardarEquipo(id);
+    this.sincronizarUrl(id);
+    // Tras pintar el escudo como activo. Si la página aún está oculta (se llega desde otra pestaña),
+    // no hace nada y lo resuelve ionViewDidEnter
+    afterNextRender(() => this.centrarEscudoActivo(suave), { injector: this._injector });
     this.cargarJugadores();
+  }
+
+  /** Al entrar en la pantalla (ya visible y sin transición), el escudo elegido siempre a la vista */
+  ionViewDidEnter() {
+    this.centrarEscudoActivo(false);
+  }
+
+  /**
+   * Centra en la barra el escudo elegido. Solo mueve la barra (no la página), calculando la posición
+   * en vez de scrollIntoView, al que afectan los contenedores de Ionic y sus transiciones.
+   */
+  private centrarEscudoActivo(suave: boolean) {
+    const barra = this._host.nativeElement.querySelector<HTMLElement>('.equipos');
+    const activo = barra?.querySelector<HTMLElement>('.equipo.activo');
+    // Sin ancho: la página está oculta (display: none) y no hay nada que medir todavía
+    if (!barra || !activo || barra.clientWidth === 0) return;
+
+    const rBarra = barra.getBoundingClientRect();
+    const rActivo = activo.getBoundingClientRect();
+    const left = barra.scrollLeft + (rActivo.left - rBarra.left) - (barra.clientWidth - rActivo.width) / 2;
+    const animar = suave && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    barra.scrollTo({ left: Math.max(0, left), behavior: animar ? 'smooth' : 'instant' });
+  }
+
+  /**
+   * La URL refleja el equipo elegido (?equipo=ID), sin añadir entradas al historial.
+   * Así un enlace a otro equipo siempre es un cambio y la pantalla responde.
+   */
+  private sincronizarUrl(id: number) {
+    if (this._route.snapshot.queryParamMap.get('equipo') === String(id)) return;
+    this._router.navigate([], {
+      relativeTo: this._route,
+      queryParams: { equipo: id },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
   }
 
   async cargarJugadores() {
@@ -194,7 +257,8 @@ export class PlantillasPage implements OnInit {
       component: DetalleEquipoComponent,
       cssClass: 'card-modal-center',
       backdropDismiss: true,
-      componentProps: { equipoId: id },
+      // Ya estamos en Plantillas: sin el enlace "Ver plantilla"
+      componentProps: { equipoId: id, mostrarPlantilla: false },
     });
     await modal.present();
   }

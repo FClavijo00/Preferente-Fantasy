@@ -44,15 +44,22 @@
       </div>
     </div>
 
-    <div class="stats">
-      <div class="stat-box highlight">
-        <span class="stat-value">{{ j.puntos_totales }}</span>
-        <span class="stat-label">PTS</span>
+    <div class="lado-stats">
+      <div class="stats">
+        <div class="stat-box highlight">
+          <span class="stat-value">{{ j.puntos_totales }}</span>
+          <span class="stat-label">PTS</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-value">{{ j.media | number: '1.1-1' }}</span>
+          <span class="stat-label">MEDIA</span>
+        </div>
       </div>
-      <div class="stat-box">
-        <span class="stat-value">{{ j.media | number: '1.1-1' }}</span>
-        <span class="stat-label">MEDIA</span>
-      </div>
+      <!-- Abre las estadísticas de la temporada, partido a partido -->
+      <button type="button" class="btn-estadisticas" (click)="abrirEstadisticas()">
+        <ion-icon name="stats-chart-outline" aria-hidden="true"></ion-icon>
+        Estadísticas
+      </button>
     </div>
   </div>
 

@@ -1,0 +1,180 @@
+<!-- Botón flotante en la esquina, fuera de la tarjeta -->
+<button type="button" class="btn-cerrar" (click)="cerrar()" aria-label="Cerrar">
+  <ion-icon name="close-outline" aria-hidden="true"></ion-icon>
+</button>
+
+<div class="tarjeta">
+  @switch (estado()) {
+  @case ('cargando') {
+  <div class="cabecera" aria-busy="true">
+    <ion-skeleton-text animated class="sk-avatar"></ion-skeleton-text>
+    <div class="sk-textos">
+      <ion-skeleton-text animated style="width: 75%; height: 16px"></ion-skeleton-text>
+      <ion-skeleton-text animated style="width: 40%"></ion-skeleton-text>
+    </div>
+  </div>
+  <div class="divider"></div>
+  <ion-skeleton-text animated class="sk-bloque"></ion-skeleton-text>
+  }
+
+  @case ('error') {
+  <div class="vacio" role="alert">
+    <p>No se han podido cargar las estadísticas. Comprueba tu conexión y vuelve a intentarlo.</p>
+    <button type="button" class="btn-reintentar" (click)="cargar()">
+      <ion-icon name="refresh-outline" aria-hidden="true"></ion-icon>
+      Reintentar
+    </button>
+  </div>
+  }
+
+  @default {
+  @if (datos(); as d) {
+  <!-- ===== Cabecera: foto + escudo · nombre, apodo, posición y club ===== -->
+  <div class="cabecera">
+    <app-avatar-jugador class="avatar" [foto]="d.foto" [escudo]="null" [posicion]="d.posicion" [tamano]="64" />
+
+    <div class="identidad">
+      <h2>{{ nombreCompleto() }}</h2>
+      @if (d.apodo?.trim()) {
+      <span class="apodo">«{{ d.apodo }}»</span>
+      }
+      <div class="etiquetas">
+        <span [class]="'pf-chip-pos ' + d.posicion.toLowerCase()">{{ d.posicion }}</span>
+        <span class="club">
+          @if (d.equipo.escudo) {
+          <img [src]="d.equipo.escudo" alt="" width="14" height="14" />
+          }
+          {{ d.equipo.nombre }}
+        </span>
+        @if (d.lesionado) {
+        <span class="lesion-badge"><ion-icon name="medkit-outline" aria-hidden="true"></ion-icon>Lesionado</span>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Lo principal: puntos, media y partidos ===== -->
+  <div class="principales">
+    <div class="principal destacada">
+      <span class="valor">{{ d.resumen.puntos }}</span>
+      <span class="etiqueta">Puntos</span>
+    </div>
+    <div class="principal">
+      <span class="valor">{{ d.resumen.media | number: '1.1-1' }}</span>
+      <span class="etiqueta">Media</span>
+    </div>
+    <div class="principal">
+      <span class="valor">{{ d.posicion_ranking ? d.posicion_ranking + 'º' : '–' }}</span>
+      <span class="etiqueta">Ranking</span>
+    </div>
+  </div>
+
+  <!-- ===== Resto de estadísticas (4 × 2) ===== -->
+  <dl class="estadisticas">
+    <div class="dato"><dt title="Partidos jugados">PJ</dt><dd>{{ d.resumen.partidos }}</dd></div>
+    <div class="dato"><dt title="Partidos ganados">PG</dt><dd>{{ d.resumen.ganados }}</dd></div>
+    <div class="dato"><dt title="Partidos empatados">PE</dt><dd>{{ d.resumen.empatados }}</dd></div>
+    <div class="dato"><dt title="Partidos perdidos">PP</dt><dd>{{ d.resumen.perdidos }}</dd></div>
+    <div class="dato"><dt title="Partidos de titular">Titular</dt><dd>{{ d.resumen.titular }}</dd></div>
+    <div class="dato"><dt title="Goles marcados">Goles</dt><dd [class.positivo]="d.resumen.goles > 0">{{ d.resumen.goles }}</dd></div>
+    <div class="dato"><dt title="Tarjetas amarillas">Amar.</dt><dd [class.amarilla]="d.resumen.amarillas > 0">{{ d.resumen.amarillas }}</dd></div>
+    <div class="dato"><dt title="Tarjetas rojas (directas o por doble amarilla)">Rojas</dt><dd [class.negativo]="d.resumen.rojas > 0">{{ d.resumen.rojas }}</dd></div>
+  </dl>
+
+  <!-- Detalles que no siempre aparecen -->
+  @if (d.resumen.penaltis || d.resumen.en_propia || d.resumen.destacado) {
+  <p class="notas">
+    @if (d.resumen.destacado) {
+    <span><ion-icon name="star" class="estrella" aria-hidden="true"></ion-icon>Destacado del partido {{ d.resumen.destacado === 1 ? '1 vez' : d.resumen.destacado + ' veces' }}</span>
+    }
+    @if (d.resumen.penaltis) {
+    <span>{{ d.resumen.penaltis }} {{ d.resumen.penaltis === 1 ? 'gol' : 'goles' }} de penalti</span>
+    }
+    @if (d.resumen.en_propia) {
+    <span>{{ d.resumen.en_propia }} en propia puerta</span>
+    }
+  </p>
+  }
+
+  <div class="divider"></div>
+
+  <!-- ===== Partidos jugados (más reciente primero); cada uno se despliega ===== -->
+  <h3 class="seccion-titulo">Partidos Jugados <span class="contador">{{ d.partidos.length }}</span></h3>
+
+  @if (d.partidos.length) {
+  <ul class="partidos">
+    @for (p of d.partidos; track p.partido_id) {
+    <li class="item" [class.abierto]="abierto() === p.partido_id">
+      <button type="button" class="partido" (click)="alternar(p)" [attr.aria-expanded]="abierto() === p.partido_id"
+        [attr.aria-controls]="'desglose-' + p.partido_id"
+        [attr.aria-label]="'Jornada ' + p.numero_jornada + ', ' + (p.en_casa ? 'en casa contra ' : 'fuera contra ') + rival(p).nombre + ', ' + textoResultado(p.resultado) + ' ' + marcador(p) + ', ' + p.puntos + ' puntos. Ver desglose'">
+        <span class="jornada">J{{ p.numero_jornada }}</span>
+
+        <span class="rival">
+          <img [src]="rival(p).escudo || 'assets/escudos/default.png'" alt="" width="26" height="26" loading="lazy" />
+          <span class="rival-texto">
+            <span class="rival-nombre">
+              <ion-icon class="lugar" [name]="p.en_casa ? 'home' : 'airplane'" aria-hidden="true"></ion-icon>
+              <span class="rival-texto-nombre">{{ rival(p).nombre }}</span>
+            </span>
+            @if (fecha(p)) {
+            <span class="fecha">{{ fecha(p) }}</span>
+            }
+            <!-- Debajo de la fecha, todo en una fila: titular/suplente, goles, tarjetas y destacado -->
+            <span class="detalle">
+              <span class="rol" [title]="p.titular ? 'Titular' : 'Suplente'">{{ p.titular ? 'T' : 'S' }}</span>
+              <!-- Lo que hizo en el partido -->
+              @if (p.goles) {
+              <span class="icono gol" [title]="p.goles + (p.goles === 1 ? ' gol' : ' goles')"><ion-icon name="football" aria-hidden="true"></ion-icon>{{ p.goles > 1 ? p.goles : '' }}</span>
+              }
+              @if (p.amarillas) {
+              <span class="tarjeta-mini amarilla" title="Tarjeta amarilla"></span>
+              }
+              @if (p.rojas) {
+              <span class="tarjeta-mini roja" title="Tarjeta roja"></span>
+              }
+              @if (p.destacado) {
+              <ion-icon name="star" class="icono estrella" title="Destacado del partido" aria-hidden="true"></ion-icon>
+              }
+            </span>
+          </span>
+        </span>
+
+        <span [class]="'marcador resultado-' + p.resultado">{{ marcador(p) }}</span>
+        <span class="puntos" [class.negativo]="p.puntos < 0" [class.cero]="p.puntos === 0">{{ p.puntos }}</span>
+        <ion-icon name="chevron-down" class="flecha" aria-hidden="true"></ion-icon>
+      </button>
+
+      <!-- Desglose de este partido + acta. Siempre en el DOM para animar; plegado no se enfoca (inert) -->
+      <div class="desplegable" [id]="'desglose-' + p.partido_id" [inert]="abierto() !== p.partido_id">
+        <div class="desglose">
+          @for (f of desglose(p); track $index) {
+          <div class="desglose-fila">
+            <span>{{ f.concepto }}</span>
+            <span class="valor" [class.positivo]="f.puntos > 0" [class.negativo]="f.puntos < 0">{{ signo(f.puntos) }}</span>
+          </div>
+          } @empty {
+          <p class="no-data">Sin acciones registradas en este partido</p>
+          }
+          <div class="desglose-total">
+            <span>Total</span>
+            <span [class.negativo]="p.puntos < 0">{{ p.puntos }} pts</span>
+          </div>
+          @if (p.tiene_acta) {
+          <button type="button" class="btn-acta" (click)="abrirActa(p)">
+            <ion-icon name="document-text-outline" aria-hidden="true"></ion-icon>
+            Ver acta del partido
+          </button>
+          }
+        </div>
+      </div>
+    </li>
+    }
+  </ul>
+  } @else {
+  <p class="no-data">Aún no ha jugado ningún partido</p>
+  }
+  }
+  }
+  }
+</div>

@@ -26,7 +26,8 @@
      contenido no se recorta (la propia tarjeta lleva el redondeo y el scroll) */
   &:has(app-detalle-jugador)::part(content),
   &:has(app-detalle-jugador-jornada)::part(content),
-  &:has(app-detalle-equipo)::part(content) {
+  &:has(app-detalle-equipo)::part(content),
+  &:has(app-estadisticas-jugador)::part(content) {
     overflow: visible;
   }
 

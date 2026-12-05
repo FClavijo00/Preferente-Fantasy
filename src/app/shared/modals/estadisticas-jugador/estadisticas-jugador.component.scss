@@ -1,0 +1,676 @@
+/* Estadísticas del jugador: tarjeta centrada (cssClass "card-modal-center"), mismo lenguaje
+   neón que el detalle del equipo y el del jugador */
+
+:host {
+  position: relative;
+  display: block;
+
+  --v: #00ff66;
+  --v-rgb: 0, 255, 102;
+  --e: #fbbf24;
+  --e-rgb: 251, 191, 36;
+  --d: #ff4d4d;
+  --d-rgb: 255, 77, 77;
+}
+
+.tarjeta {
+  /* dvh: no queda tapada por las barras del navegador en móvil */
+  max-height: 85dvh;
+  overflow-y: auto;
+  /* Al llegar al final de la lista no se desplaza la página de debajo */
+  overscroll-behavior: contain;
+  padding: 16px 14px;
+  border-radius: 20px;
+  background: #121212;
+  color: #ffffff;
+}
+
+/* Cerrar: flotando sobre la esquina superior derecha, fuera de la tarjeta */
+.btn-cerrar {
+  position: absolute;
+  top: -12px;
+  right: -12px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(var(--v-rgb), 0.45);
+  background: #121212;
+  color: #ffffff;
+  font-size: 1.15rem;
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.6),
+    0 0 10px rgba(var(--v-rgb), 0.25);
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--v);
+    outline-offset: 2px;
+  }
+}
+
+/* ---------- Cabecera ---------- */
+.cabecera {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.avatar {
+  filter: drop-shadow(0 0 8px rgba(var(--v-rgb), 0.3));
+}
+
+.identidad {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  min-width: 0;
+
+  h2 {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 800;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+}
+
+.apodo {
+  color: var(--v);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-shadow: 0 0 6px rgba(var(--v-rgb), 0.35);
+}
+
+.etiquetas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin-top: 3px;
+}
+
+.club {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #d0d0d0;
+  font-size: 0.66rem;
+  font-weight: 700;
+
+  img {
+    width: 14px;
+    height: 14px;
+    object-fit: contain;
+  }
+}
+
+.lesion-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 82, 82, 0.14);
+  color: #ff8a80;
+  font-size: 0.66rem;
+  font-weight: 700;
+
+  ion-icon {
+    font-size: 0.8rem;
+  }
+}
+
+/* ---------- Puntos, media y ranking (grandes) ---------- */
+.principales {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.principal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 4px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+
+  .valor {
+    font-size: 1.35rem;
+    font-weight: 900;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .etiqueta {
+    margin-top: 4px;
+    font-size: 0.66rem;
+    font-weight: 600;
+    color: #8e8e93;
+    text-transform: uppercase;
+  }
+
+  &.destacada {
+    background: rgba(var(--v-rgb), 0.08);
+    border-color: rgba(var(--v-rgb), 0.3);
+
+    .valor {
+      color: var(--v);
+      text-shadow: 0 0 8px rgba(var(--v-rgb), 0.4);
+    }
+  }
+}
+
+/* ---------- Resto de estadísticas (4 × 2 cuadritos) ---------- */
+.estadisticas {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin: 6px 0 0;
+}
+
+.dato {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 4px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+
+  dt {
+    order: 2;
+    margin-top: 3px;
+    font-size: 0.64rem;
+    font-weight: 600;
+    color: #8e8e93;
+    text-transform: uppercase;
+  }
+
+  dd {
+    order: 1;
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 800;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+
+    &.positivo {
+      color: var(--v);
+    }
+
+    &.negativo {
+      color: var(--d);
+    }
+
+    &.amarilla {
+      color: var(--e);
+    }
+  }
+}
+
+.notas {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 14px;
+  margin: 10px 0 0;
+  font-size: 0.72rem;
+  color: #a0a0a8;
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+}
+
+.estrella {
+  color: var(--e);
+}
+
+/* ---------- Separador ---------- */
+.divider {
+  height: 1px;
+  margin: 16px 0;
+  background: linear-gradient(
+    90deg,
+    rgba(var(--v-rgb), 0) 0%,
+    rgba(var(--v-rgb), 0.3) 50%,
+    rgba(var(--v-rgb), 0) 100%
+  );
+}
+
+h3 {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.seccion-titulo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+
+  .contador {
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    color: #8e8e93;
+    font-size: 0.72rem;
+    font-weight: 800;
+  }
+}
+
+/* ---------- Partidos jugados ---------- */
+.partidos {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.03);
+  transition: border-color 0.2s ease, background 0.2s ease;
+
+  &.abierto {
+    border-color: rgba(var(--v-rgb), 0.25);
+    background: rgba(255, 255, 255, 0.05);
+  }
+}
+
+.partido {
+  display: grid;
+  /* Jornada al ancho justo de "J38" (cabe con dos cifras) y poco hueco hasta el partido */
+  grid-template-columns: 3.1ch minmax(0, 1fr) auto 30px 14px;
+  align-items: center;
+  column-gap: 6px;
+  width: 100%;
+  padding: 9px 10px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: #ffffff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--v);
+    outline-offset: 2px;
+  }
+
+  .flecha {
+    font-size: 0.85rem;
+    color: #8e8e93;
+    transition: transform 0.2s ease;
+  }
+}
+
+.item.abierto .partido .flecha {
+  transform: rotate(180deg);
+}
+
+.jornada {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #8e8e93;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.rival {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+
+  img {
+    width: 26px;
+    height: 26px;
+    flex-shrink: 0;
+    object-fit: contain;
+  }
+}
+
+.rival-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.rival-nombre {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+
+  /* Casa (local) o avión (visitante) */
+  .lugar {
+    flex-shrink: 0;
+    font-size: 0.8rem;
+    color: #8e8e93;
+  }
+
+  .rival-texto-nombre {
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.rival-texto > .fecha {
+  font-size: 0.66rem;
+  color: #8e8e93;
+  text-transform: capitalize;
+}
+
+/* Titular/suplente · goles, tarjetas y destacado: siempre en una sola fila */
+.detalle {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 6px;
+  min-height: 14px;
+  font-size: 0.66rem;
+  color: #8e8e93;
+  white-space: nowrap;
+
+  .rol {
+    padding: 0 5px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.06);
+    font-weight: 700;
+  }
+
+  .icono {
+    display: inline-flex;
+    align-items: center;
+    gap: 1px;
+    font-weight: 800;
+    color: #ffffff;
+
+    &.gol ion-icon {
+      font-size: 0.75rem;
+    }
+
+    &.estrella {
+      font-size: 0.8rem;
+      color: var(--e);
+    }
+  }
+}
+
+.tarjeta-mini {
+  display: inline-block;
+  width: 7px;
+  height: 10px;
+  border-radius: 1.5px;
+
+  &.amarilla {
+    background: #facc15;
+  }
+
+  &.roja {
+    background: #ef4444;
+  }
+}
+
+/* Marcador local-visitante del color del resultado (de su equipo) */
+.marcador {
+  --c: var(--e);
+  --c-rgb: var(--e-rgb);
+
+  min-width: 42px;
+  padding: 3px 8px;
+  border-radius: 7px;
+  border: 1px solid rgba(var(--c-rgb), 0.45);
+  background: rgba(var(--c-rgb), 0.12);
+  color: var(--c);
+  font-size: 0.82rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+
+  &.resultado-V {
+    --c: var(--v);
+    --c-rgb: var(--v-rgb);
+  }
+
+  &.resultado-D {
+    --c: var(--d);
+    --c-rgb: var(--d-rgb);
+  }
+
+  /* Sin resultado todavía: gris, no el ámbar del empate */
+  &.resultado-null {
+    --c: #8e8e93;
+    --c-rgb: 142, 142, 147;
+  }
+}
+
+/* Puntos fantasy de ese partido */
+.puntos {
+  font-size: 0.9rem;
+  font-weight: 900;
+  color: var(--v);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+
+  &.negativo {
+    color: var(--d);
+  }
+
+  &.cero {
+    color: #8e8e93;
+  }
+}
+
+/* ---------- Desglose desplegable (0fr → 1fr anima la altura real) ---------- */
+.desplegable {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.2s ease;
+
+  > .desglose {
+    min-height: 0;
+    overflow: hidden;
+  }
+}
+
+.item.abierto .desplegable {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .desplegable,
+  .partido .flecha {
+    transition: none;
+  }
+}
+
+.desglose {
+  padding: 0 12px;
+
+  /* El relleno de abajo va dentro de lo que se pliega */
+  &::after {
+    content: '';
+    display: block;
+    height: 12px;
+  }
+}
+
+.desglose-fila,
+.desglose-total {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  font-size: 0.78rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.desglose-fila {
+  color: #d0d0d0;
+
+  .valor {
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+
+    &.positivo {
+      color: var(--v);
+    }
+
+    &.negativo {
+      color: var(--d);
+    }
+  }
+}
+
+.desglose-total {
+  font-weight: 900;
+  border-top-color: rgba(var(--v-rgb), 0.25);
+
+  span:last-child {
+    color: var(--v);
+
+    &.negativo {
+      color: var(--d);
+    }
+  }
+}
+
+.btn-acta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  margin-top: 6px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(var(--v-rgb), 0.35);
+  background: rgba(var(--v-rgb), 0.06);
+  color: var(--v);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 800;
+  cursor: pointer;
+
+  ion-icon {
+    font-size: 1rem;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--v);
+    outline-offset: 2px;
+  }
+}
+
+/* ---------- Carga / error / vacío ---------- */
+.no-data {
+  margin: 0;
+  padding: 8px 0;
+  font-size: 0.8rem;
+  color: #8e8e93;
+  text-align: center;
+}
+
+.sk-avatar {
+  width: 64px;
+  height: 64px;
+  margin: 0;
+  flex-shrink: 0;
+  border-radius: 50%;
+  --background: rgba(255, 255, 255, 0.08);
+}
+
+.sk-textos {
+  flex: 1;
+
+  ion-skeleton-text {
+    border-radius: 6px;
+    --background: rgba(255, 255, 255, 0.08);
+  }
+}
+
+.sk-bloque {
+  height: 220px;
+  margin: 0;
+  border-radius: 12px;
+  --background: rgba(255, 255, 255, 0.06);
+}
+
+.vacio {
+  padding: 24px 8px 8px;
+  text-align: center;
+
+  p {
+    margin: 0 0 12px;
+    color: #8e8e93;
+  }
+}
+
+.btn-reintentar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(var(--v-rgb), 0.45);
+  background: transparent;
+  color: var(--v);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--v);
+    outline-offset: 2px;
+  }
+}
+
+/* Respuesta al pasar el ratón (solo con puntero que lo permite; en táctil no se queda "pegado") */
+@media (hover: hover) {
+  .btn-cerrar:hover {
+    border-color: var(--v);
+  }
+
+  .item:not(.abierto):hover {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+
+  .btn-acta:hover,
+  .btn-reintentar:hover {
+    background: rgba(var(--v-rgb), 0.12);
+  }
+}

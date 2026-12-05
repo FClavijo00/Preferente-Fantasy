@@ -1,4 +1,5 @@
 import { Component, computed, inject, Input, OnInit, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { Capacitor } from '@capacitor/core';
 import { IonIcon } from '@ionic/angular/ion-icon';
@@ -8,12 +9,14 @@ import { addIcons } from 'ionicons';
 import {
   airplane,
   chevronDown,
+  chevronForwardOutline,
   closeOutline,
   documentTextOutline,
   home,
   locationOutline,
   navigateOutline,
   refreshOutline,
+  shirtOutline,
 } from 'ionicons/icons';
 import { DetalleEquipo, EquiposService, PartidoEquipo } from '../../../core/services/equipos-service';
 import { ActaPartidoComponent } from '../../components/acta-partido/acta-partido.component';
@@ -32,11 +35,13 @@ const FORMATO_FECHA = new Intl.DateTimeFormat('es-ES', { weekday: 'short', day: 
   selector: 'app-detalle-equipo',
   templateUrl: './detalle-equipo.component.html',
   styleUrls: ['./detalle-equipo.component.scss'],
-  imports: [IonIcon, IonSkeletonText],
+  imports: [IonIcon, IonSkeletonText, RouterLink],
 })
 export class DetalleEquipoComponent implements OnInit {
   /** Lo pasa quien abre el modal con componentProps */
   @Input() equipoId!: number;
+  /** Enlace "Ver plantilla"; desde la propia pantalla de Plantillas no hace falta */
+  @Input() mostrarPlantilla = true;
 
   private _equiposService = inject(EquiposService);
   private _modalCtrl = inject(ModalController);
@@ -62,7 +67,18 @@ export class DetalleEquipoComponent implements OnInit {
   readonly racha = computed(() => (this.equipo()?.partidos ?? []).slice(0, 5).reverse());
 
   constructor() {
-    addIcons({ airplane, chevronDown, closeOutline, documentTextOutline, home, locationOutline, navigateOutline, refreshOutline });
+    addIcons({
+      airplane,
+      chevronDown,
+      chevronForwardOutline,
+      closeOutline,
+      documentTextOutline,
+      home,
+      locationOutline,
+      navigateOutline,
+      refreshOutline,
+      shirtOutline,
+    });
   }
 
   ngOnInit() {

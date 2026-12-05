@@ -59,6 +59,16 @@
   </button>
   }
 
+  <!-- ===== Plantilla: lleva a su pantalla con este equipo elegido (enlace: es navegación) ===== -->
+  @if (mostrarPlantilla) {
+  <a class="estadio enlace-plantilla" [routerLink]="['/tabs/plantillas']" [queryParams]="{ equipo: e.id }"
+    (click)="cerrar()">
+    <ion-icon name="shirt-outline" class="icono-estadio" aria-hidden="true"></ion-icon>
+    <span class="estadio-nombre">Ver plantilla</span>
+    <ion-icon name="chevron-forward-outline" class="icono-ir" aria-hidden="true"></ion-icon>
+  </a>
+  }
+
   <!-- ===== Datos de la clasificación ===== -->
   @if (e.clasificacion; as c) {
   <dl class="estadisticas">

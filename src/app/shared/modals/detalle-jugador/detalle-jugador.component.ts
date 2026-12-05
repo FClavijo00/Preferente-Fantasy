@@ -5,9 +5,10 @@ import { IonIcon } from '@ionic/angular/ion-icon';
 import { IonSkeletonText } from '@ionic/angular/ion-skeleton-text';
 import { ModalController } from '@ionic/angular/modal-controller';
 import { addIcons } from 'ionicons';
-import { closeOutline, medkitOutline, refreshOutline } from 'ionicons/icons';
+import { closeOutline, medkitOutline, refreshOutline, statsChartOutline } from 'ionicons/icons';
 import { ConceptoPuntos, DetalleJugador, JugadoresService } from '../../../core/services/jugadores-service';
 import { AvatarJugadorComponent } from '../../components/avatar-jugador/avatar-jugador.component';
+import { EstadisticasJugadorComponent } from '../estadisticas-jugador/estadisticas-jugador.component';
 
 /**
  * Detalle de un jugador (modal centrado, cssClass "card-modal-center").
@@ -56,7 +57,7 @@ export class DetalleJugadorComponent implements OnInit {
   });
 
   constructor() {
-    addIcons({ closeOutline, medkitOutline, refreshOutline });
+    addIcons({ closeOutline, medkitOutline, refreshOutline, statsChartOutline });
   }
 
   ngOnInit() {
@@ -95,6 +96,17 @@ export class DetalleJugadorComponent implements OnInit {
 
   signo(puntos: number): string {
     return puntos > 0 ? `+${puntos}` : String(puntos);
+  }
+
+  /** Estadísticas de la temporada (se abre encima; al cerrarlo se vuelve a este detalle) */
+  async abrirEstadisticas() {
+    const modal = await this._modalCtrl.create({
+      component: EstadisticasJugadorComponent,
+      cssClass: 'card-modal-center',
+      backdropDismiss: true,
+      componentProps: { jugadorId: this.jugadorId },
+    });
+    await modal.present();
   }
 
   cerrar() {

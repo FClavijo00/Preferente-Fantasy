@@ -152,6 +152,24 @@
     outline: 2px solid #00ff66;
     outline-offset: 2px;
   }
+
+  @media (hover: hover) {
+    &:hover {
+      background: rgba(255, 255, 255, 0.07);
+    }
+  }
+}
+
+/* "Ver plantilla": misma fila que el estadio, pero es un enlace */
+.enlace-plantilla {
+  box-sizing: border-box;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+
+  /* Pegada al estadio si lo hay; si no, con el hueco normal bajo la cabecera */
+  .estadio + & {
+    margin-top: 8px;
+  }
 }
 
 /* ---------- Separadores: neón y gris ---------- */

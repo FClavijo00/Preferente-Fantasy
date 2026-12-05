@@ -89,6 +89,65 @@ export interface DetalleJugador {
   historial: JornadaJugador[];
 }
 
+/** Un partido jugado por el jugador (getEstadisticasJugador). */
+export interface PartidoJugador {
+  partido_id: number;
+  jornada_id: number;
+  numero_jornada: number;
+  /** Hora de España: 'YYYY-MM-DDTHH:MM' */
+  fecha_local: string | null;
+  tiene_acta: boolean;
+  /** Jugó en casa con su equipo de ESE partido */
+  en_casa: boolean;
+  local: { nombre: string; escudo: string | null };
+  visitante: { nombre: string; escudo: string | null };
+  goles_local: number | null;
+  goles_visitante: number | null;
+  /** Desde el punto de vista de su equipo */
+  resultado: 'V' | 'E' | 'D' | null;
+  titular: boolean;
+  puntos: number;
+  desglose: DesglosePuntos | null;
+  goles: number;
+  penaltis: number;
+  en_propia: number;
+  amarillas: number;
+  rojas: number;
+  destacado: boolean;
+}
+
+/** Estadísticas de la temporada de un jugador (modal "Estadísticas"). */
+export interface EstadisticasJugador {
+  id: number;
+  nombre: string;
+  apellidos: string | null;
+  apodo: string | null;
+  posicion: 'POR' | 'DEF' | 'MED' | 'DEL';
+  lesionado: boolean;
+  activo: boolean;
+  foto: string | null;
+  equipo: { id: number; nombre: string; escudo: string | null };
+  posicion_ranking: number | null;
+  resumen: {
+    puntos: number;
+    media: number;
+    partidos: number;
+    titular: number;
+    suplente: number;
+    ganados: number;
+    empatados: number;
+    perdidos: number;
+    goles: number;
+    penaltis: number;
+    en_propia: number;
+    amarillas: number;
+    rojas: number;
+    destacado: number;
+  };
+  /** Más reciente primero */
+  partidos: PartidoJugador[];
+}
+
 /** Fila del ranking (vista_ranking_puntos + foto y escudo firmados). */
 export interface JugadorRanking {
   jugador_id: number;
@@ -133,6 +192,13 @@ export class JugadoresService {
   /** Detalle de un jugador (modal genérico: se abre con el id). */
   getDetalleJugador(jugadorId: number) {
     return this.http.post<ApiResponse<DetalleJugador>>(`${this.apiUrl}/getDetalleJugador`, { jugador_id: jugadorId });
+  }
+
+  /** Estadísticas de la temporada, partido a partido (modal "Estadísticas"). */
+  getEstadisticasJugador(jugadorId: number) {
+    return this.http.post<ApiResponse<EstadisticasJugador>>(`${this.apiUrl}/getEstadisticasJugador`, {
+      jugador_id: jugadorId,
+    });
   }
 
   /** Solo jugadores sin historial; si lo tienen, el backend responde 409. */
