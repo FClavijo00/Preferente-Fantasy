@@ -532,6 +532,15 @@ export class CrearEditarActaPartidoComponent implements OnInit {
       if (!ids[t.lado].has(t.jugador_id)) return { mensaje: 'Alguna tarjeta es de un jugador no convocado', pestana: 'tarjetas' };
     }
 
+    // La 2ª amarilla ya es la expulsión: una roja directa del mismo jugador contaría dos veces
+    const conDoble = new Set(this.tarjetas().filter((t) => t.tipo === 'DOBLE AMARILLA').map((t) => t.jugador_id));
+    if (this.tarjetas().some((t) => t.tipo === 'ROJA' && conDoble.has(t.jugador_id))) {
+      return {
+        mensaje: 'Un jugador tiene 2ª amarilla y roja directa. Quita la roja: la 2ª amarilla ya es la expulsión',
+        pestana: 'tarjetas',
+      };
+    }
+
     const destacado = this.destacadoId();
     const lado = this.destacadoLado();
     if (destacado !== null && lado && !ids[lado].has(destacado)) {
