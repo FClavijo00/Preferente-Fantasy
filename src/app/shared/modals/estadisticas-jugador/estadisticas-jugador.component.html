@@ -81,18 +81,10 @@
     <div class="dato"><dt title="Tarjetas rojas (directas o por doble amarilla)">Rojas</dt><dd [class.negativo]="d.resumen.rojas > 0">{{ d.resumen.rojas }}</dd></div>
   </dl>
 
-  <!-- Detalles que no siempre aparecen -->
-  @if (d.resumen.penaltis || d.resumen.en_propia || d.resumen.destacado) {
+  <!-- Solo si alguna vez fue el destacado del partido -->
+  @if (d.resumen.destacado) {
   <p class="notas">
-    @if (d.resumen.destacado) {
     <span><ion-icon name="star" class="estrella" aria-hidden="true"></ion-icon>Destacado del partido {{ d.resumen.destacado === 1 ? '1 vez' : d.resumen.destacado + ' veces' }}</span>
-    }
-    @if (d.resumen.penaltis) {
-    <span>{{ d.resumen.penaltis }} {{ d.resumen.penaltis === 1 ? 'gol' : 'goles' }} de penalti</span>
-    }
-    @if (d.resumen.en_propia) {
-    <span>{{ d.resumen.en_propia }} en propia puerta</span>
-    }
   </p>
   }
 
