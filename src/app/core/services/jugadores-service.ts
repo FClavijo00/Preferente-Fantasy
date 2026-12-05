@@ -112,7 +112,10 @@ export interface PartidoJugador {
   penaltis: number;
   en_propia: number;
   amarillas: number;
+  /** Expulsión en el partido (0 o 1): roja directa o doble amarilla */
   rojas: number;
+  /** La expulsión fue por doble amarilla (se dibuja amarilla + roja superpuestas) */
+  doble_amarilla: boolean;
   destacado: boolean;
 }
 

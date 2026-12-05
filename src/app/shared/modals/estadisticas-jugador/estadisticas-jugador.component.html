@@ -122,8 +122,11 @@
               @if (p.amarillas) {
               <span class="tarjeta-mini amarilla" title="Tarjeta amarilla"></span>
               }
-              @if (p.rojas) {
-              <span class="tarjeta-mini roja" title="Tarjeta roja"></span>
+              <!-- Doble amarilla: la 1ª sola y la 2ª como amarilla + roja superpuestas (como en el acta) -->
+              @if (p.doble_amarilla) {
+              <span class="tarjeta-mini doble" title="Doble amarilla (expulsión)"></span>
+              } @else if (p.rojas) {
+              <span class="tarjeta-mini roja" title="Tarjeta roja directa"></span>
               }
               @if (p.destacado) {
               <ion-icon name="star" class="icono estrella" title="Destacado del partido" aria-hidden="true"></ion-icon>

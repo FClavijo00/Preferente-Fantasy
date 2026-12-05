@@ -438,6 +438,26 @@ h3 {
   &.roja {
     background: #ef4444;
   }
+
+  /* Doble amarilla: amarilla con la roja asomando encima, como en el acta */
+  &.doble {
+    position: relative;
+    margin-right: 3px;
+    background: #facc15;
+
+    &::after {
+      content: '';
+      position: absolute;
+      left: 3px;
+      top: 2px;
+      width: 7px;
+      height: 10px;
+      border-radius: 1.5px;
+      background: #ef4444;
+      /* Recorte del color del fondo para separar las dos cartulinas */
+      box-shadow: -1px 0 0 #1a1a1a;
+    }
+  }
 }
 
 /* Marcador local-visitante del color del resultado (de su equipo) */
