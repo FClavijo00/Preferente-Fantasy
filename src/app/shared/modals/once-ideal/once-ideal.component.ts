@@ -283,7 +283,7 @@ export class OnceIdealComponent implements OnInit {
   }
 
   cargarFormaciones() {
-    this._formacionesService.getFormaciones().subscribe({
+    this._formacionesService.getFormaciones(true).subscribe({
       next: async (resp: any) => {
         if (resp.ok) {
           this.formaciones.set(resp.data || []);
@@ -342,7 +342,7 @@ export class OnceIdealComponent implements OnInit {
     this._loadingService.show();
     this.jornadaSeleccionada.set({ id: this.jornada.jornada_id, numero_jornada: this.jornada.numero_jornada });
 
-    this._formacionesService.getFormaciones().subscribe({
+    this._formacionesService.getFormaciones(true).subscribe({
       next: (resp: any) => {
         this.formaciones.set(resp.data || []);
         this._alineacionesService.cargarOnceIdeal(this.jornada.jornada_id).subscribe({
